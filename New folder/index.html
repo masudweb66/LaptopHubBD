@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laptop Store Pro</title>
+
+<style>
+body{font-family:Arial;margin:0;background:#f4f6f9}
+
+/* HEADER */
+header{
+  background:#0d6efd;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:10px;
+}
+header img{height:45px}
+
+/* TOPBAR */
+.topbar{
+  display:flex;
+  gap:10px;
+  padding:10px;
+  background:#fff;
+  flex-wrap:wrap;
+}
+input,textarea,select{
+  padding:8px;
+  width:100%;
+  margin-bottom:8px;
+  box-sizing:border-box;
+}
+
+/* PRODUCTS */
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+  padding:15px;
+  margin-right:360px;
+}
+.card{
+  background:#fff;
+  padding:10px;
+  border-radius:10px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+.card img{width:100%;border-radius:10px}
+.price{color:green;font-weight:bold}
+
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  margin-top:5px;
+}
+.add{background:#0d6efd;color:#fff}
+.del{background:red;color:#fff}
+
+/* CART */
+.cart{
+  position:fixed;
+  right:0;
+  top:0;
+  width:340px;
+  height:100%;
+  background:#fff;
+  padding:10px;
+  overflow:auto;
+  box-shadow:-2px 0 5px rgba(0,0,0,0.1);
+}
+
+/* ADMIN */
+.admin{
+  background:#fff;
+  padding:10px;
+  margin:10px;
+  border-radius:10px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  .container{margin-right:0}
+  .cart{position:relative;width:100%;height:auto}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<img src="logo.png">
+<div>
+<h2 style="margin:0">LaptopHub BD</h2>
+<small>Pro Store Version</small>
+</div>
+</header>
+
+<!-- ADMIN PANEL -->
+<div class="admin">
+<h3>Admin Panel (Add Product)</h3>
+<input id="pname" placeholder="Product Name">
+<input id="pprice" placeholder="Price">
+<input id="pimg" placeholder="Image URL">
+<button onclick="addProduct()" class="add">Add Product</button>
+</div>
+
+<div class="topbar">
+<input id="search" placeholder="Search..." onkeyup="render()">
+</div>
+
+<div class="container" id="products"></div>
+
+<!-- CART -->
+<div class="cart">
+<h3>Cart</h3>
+<ul id="cartList"></ul>
+
+<h4>Customer Info</h4>
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<textarea id="address" placeholder="Address"></textarea>
+
+<h4>Total: <span id="total">0</span></h4>
+<button onclick="checkout()" style="background:green;color:#fff">Order WhatsApp</button>
+</div>
+
+<script>
+const shop="8801718835140";
+
+let products = JSON.parse(localStorage.getItem("products")) || [
+  {name:"Dell Inspiron",price:55000,img:"https://via.placeholder.com/250"},
+  {name:"HP Pavilion",price:60000,img:"https://via.placeholder.com/250"},
+  {name:"Lenovo IdeaPad",price:50000,img:"https://via.placeholder.com/250"}
+];
+
+let cart=[];
+
+function save(){
+  localStorage.setItem("products",JSON.stringify(products));
+}
+
+function render(){
+  const q=document.getElementById("search").value?.toLowerCase()||"";
+  const box=document.getElementById("products");
+  box.innerHTML="";
+
+  products.filter(p=>p.name.toLowerCase().includes(q))
+  .forEach((p,i)=>{
+    box.innerHTML+=`
+      <div class="card">
+        <img src="${p.img}">
+        <h3>${p.name}</h3>
+        <p class="price">৳${p.price}</p>
+        <button class="add" onclick="addCart(${i})">Add</button>
+        <button class="del" onclick="deleteProduct(${i})">Delete</button>
+      </div>
+    `;
+  });
+}
+
+function addProduct(){
+  const name=document.getElementById("pname").value;
+  const price=parseInt(document.getElementById("pprice").value);
+  const img=document.getElementById("pimg").value;
+
+  if(!name||!price||!img)return alert("Fill all");
+
+  products.push({name,price,img});
+  save();
+  render();
+}
+
+function deleteProduct(i){
+  products.splice(i,1);
+  save();
+  render();
+}
+
+function addCart(i){
+  cart.push(products[i]);
+  updateCart();
+}
+
+function updateCart(){
+  let list=document.getElementById("cartList");
+  list.innerHTML="";
+  let total=0;
+
+  cart.forEach(c=>{
+    list.innerHTML+=`<li>${c.name} - ৳${c.price}</li>`;
+    total+=c.price;
+  });
+
+  document.getElementById("total").innerText=total;
+}
+
+function checkout(){
+  if(cart.length==0)return alert("Empty cart");
+
+  let name=document.getElementById("name").value;
+  let phone=document.getElementById("phone").value;
+  let address=document.getElementById("address").value;
+
+  if(!name||!phone||!address)return alert("Fill info");
+
+  let msg="Order:%0A";
+  cart.forEach(c=>{
+    msg+=c.name+" - "+c.price+"%0A";
+  });
+
+  window.open(`https://wa.me/${shop}?text=${msg}`);
+}
+
+render();
+</script>
+
+</body>
+</html>
